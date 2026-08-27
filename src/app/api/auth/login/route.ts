@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
+export async function POST(req:Request){const {email,password}=await req.json() as {email?:string;password?:string};if(!email||!password)return NextResponse.json({error:{code:"VALIDATION_ERROR",message:"Email and password are required"}},{status:400});const user=await prisma.user.findUnique({where:{email}});if(!user||!(await bcrypt.compare(password,user.passwordHash)))return NextResponse.json({error:{code:"INVALID_CREDENTIALS",message:"Invalid credentials"}},{status:401});const response=NextResponse.json({data:{id:user.id,name:user.name,role:user.role}});response.cookies.set("qa_session",user.id,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==='production',maxAge:60*60*8,path:"/"});return response;}

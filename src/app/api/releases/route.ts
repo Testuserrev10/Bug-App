@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+export async function GET(){const releases=await prisma.release.findMany({include:{project:true,bugs:true,tests:{include:{executions:true}},signoffs:true},orderBy:{targetDate:"asc"}});return NextResponse.json({data:releases});}
+export async function POST(req:Request){const body=await req.json() as {name?:string;version?:string;projectId?:string;owner?:string;targetDate?:string};if(!body.name||!body.version||!body.projectId)return NextResponse.json({error:{code:"VALIDATION_ERROR",message:"Name, version, and project are required"}},{status:400});const release=await prisma.release.create({data:{name:body.name,version:body.version,projectId:body.projectId,owner:body.owner??"QA Team",targetDate:body.targetDate?new Date(body.targetDate):new Date(Date.now()+30*86400000)}});return NextResponse.json({data:release},{status:201});}
