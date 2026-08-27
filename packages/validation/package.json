@@ -1,0 +1,10 @@
+{
+  "name": "@qa/validation",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {"build":"tsc --outDir dist --declaration","lint":"tsc --noEmit","typecheck":"tsc --noEmit","test":"node -e \"console.log('validation package has no runtime tests')\""},
+  "dependencies": {"zod":"^4.1.5"},
+  "devDependencies": {"typescript":"^5.9.2"}
+}

@@ -1,0 +1,117 @@
+revolte:
+  version: '1'
+  project: New project
+  appName: Bug it
+  env:
+    preview:
+      services:
+        rid_1:
+          name: web
+          type: WEB_SERVICE
+          entryPoint: apps/web/app/layout.tsx
+          specifications:
+            cpu: 2
+            memory: 2
+            storage: 30
+          properties:
+            port: 8080
+            health: /health
+            loadBalancerMode: shared
+            variables:
+              NODE_ENV: 'production'
+              NEXT_PUBLIC_API_URL: '/api'
+              API_PORT: '4174'
+              WEB_ORIGIN: ''
+              DATABASE_URL: '#{database.dbConnectionString}'
+              SESSION_SECRET: '#{SESSION_SECRET}'
+        rid_2:
+          name: api
+          type: WEB_SERVICE
+          entryPoint: apps/api/src/server.ts
+          specifications:
+            cpu: 2
+            memory: 2
+            storage: 30
+          properties:
+            port: 8080
+            health: /health
+            loadBalancerMode: shared
+            variables:
+              NODE_ENV: 'production'
+              API_PORT: '4174'
+              WEB_ORIGIN: ''
+              DATABASE_URL: '#{database.dbConnectionString}'
+              SESSION_SECRET: '#{SESSION_SECRET}'
+        rid_3:
+          name: database
+          type: DATABASE
+          specifications:
+            engine: mysql
+            cpu: 2
+            memory: 1
+            storage: 30
+    qa:
+      branch: qa
+      services:
+        rid_1:
+          name: web
+          type: WEB_SERVICE
+          entryPoint: apps/web/app/layout.tsx
+          specifications: { cpu: 2, memory: 2, storage: 30 }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_2:
+          name: api
+          type: WEB_SERVICE
+          entryPoint: apps/api/src/server.ts
+          specifications: { cpu: 2, memory: 2, storage: 30 }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_3:
+          name: database
+          type: DATABASE
+          specifications: { engine: mysql, cpu: 2, memory: 1, storage: 30 }
+    staging:
+      branch: staging
+      services:
+        rid_1:
+          name: web
+          type: WEB_SERVICE
+          entryPoint: apps/web/app/layout.tsx
+          specifications: { cpu: 2, memory: 2, storage: 30 }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_2:
+          name: api
+          type: WEB_SERVICE
+          entryPoint: apps/api/src/server.ts
+          specifications: { cpu: 2, memory: 2, storage: 30 }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_3:
+          name: database
+          type: DATABASE
+          specifications: { engine: mysql, cpu: 2, memory: 1, storage: 30 }
+    production:
+      branch: main
+      services:
+        rid_1:
+          name: web
+          type: WEB_SERVICE
+          entryPoint: apps/web/app/layout.tsx
+          specifications:
+            cpu: 2
+            memory: 2
+            storage: 50
+            autoScaling: { replica: { min: 1, max: 3 } }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_2:
+          name: api
+          type: WEB_SERVICE
+          entryPoint: apps/api/src/server.ts
+          specifications:
+            cpu: 2
+            memory: 2
+            storage: 50
+            autoScaling: { replica: { min: 1, max: 3 } }
+          properties: { port: 8080, health: /health, loadBalancerMode: shared }
+        rid_3:
+          name: database
+          type: DATABASE
+          specifications: { engine: mysql, cpu: 2, memory: 1, storage: 30 }

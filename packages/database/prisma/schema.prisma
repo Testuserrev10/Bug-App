@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String        @id @default(uuid())
+  email           String        @unique
+  name            String
+  role            Role           @default(QA_ENGINEER)
+  avatarUrl       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  reportedBugs    Bug[]          @relation("Reporter")
+  assignedBugs    Bug[]          @relation("Assignee")
+  comments        Comment[]
+  activities      ActivityLog[]
+  bugHistory      BugHistory[]
+  signOffs        SignOff[]
+  ownedReleases   Release[]       @relation("ReleaseOwner")
+  notifications   Notification[]
+}
+
+enum Role {
+  ADMIN
+  QA_LEAD
+  QA_ENGINEER
+  DEVELOPER
+  VIEWER
+}
+
+model Project {
+  id            String        @id @default(uuid())
+  key           String        @unique
+  name          String
+  description   String?
+  createdAt     DateTime      @default(now())
+  releases      Release[]
+  bugs          Bug[]
+  requirements  Requirement[]
+  testSuites    TestSuite[]
+  environments  Environment[]
+}
+
+model Release {
+  id           String          @id @default(uuid())
+  projectId    String         
+  version      String
+  targetDate   DateTime
+  status       ReleaseStatus   @default(PLANNING)
+  ownerId      String?        
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  owner        User?           @relation("ReleaseOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  bugs         Bug[]
+  requirements Requirement[]
+  executions   TestExecution[]
+  signOffs     SignOff[]
+  @@unique([projectId, version])
+  @@index([projectId, status])
+}
+
+enum ReleaseStatus {
+  PLANNING
+  DEVELOPMENT
+  CODE_FREEZE
+  QA_TESTING
+  READY
+  RELEASED
+  ROLLED_BACK
+}
+
+model Requirement {
+  id        String   @id @default(uuid())
+  projectId String  
+  releaseId String? 
+  key       String
+  title     String
+  status    String   @default("IN_SCOPE")
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  release   Release? @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  @@unique([projectId, key])
+}
+
+model TestSuite {
+  id        String     @id @default(uuid())
+  projectId String    
+  name      String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cases     TestCase[]
+}
+
+model TestCase {
+  id         String          @id @default(uuid())
+  suiteId    String         
+  key        String
+  title      String
+  type       String          @default("REGRESSION")
+  suite      TestSuite       @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  executions TestExecution[]
+  @@unique([suiteId, key])
+}
+
+model TestExecution {
+  id            String          @id @default(uuid())
+  testCaseId    String         
+  releaseId     String?        
+  environmentId String?        
+  status        ExecutionStatus @default(NOT_RUN)
+  executedAt    DateTime?
+  testCase      TestCase        @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  release       Release?        @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  environment   Environment?    @relation(fields: [environmentId], references: [id], onDelete: SetNull)
+  @@index([releaseId, status])
+}
+
+enum ExecutionStatus {
+  PASSED
+  FAILED
+  BLOCKED
+  NOT_RUN
+}
+
+model Bug {
+  id            String       @id @default(uuid())
+  key           String       @unique
+  title         String
+  description   String
+  severity      BugSeverity
+  priority      BugPriority
+  status        BugStatus    @default(NEW)
+  projectId     String      
+  releaseId     String?     
+  environmentId String?     
+  assigneeId    String?     
+  reporterId    String      
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  release       Release?     @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  environment   Environment? @relation(fields: [environmentId], references: [id], onDelete: SetNull)
+  assignee      User?        @relation("Assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  reporter      User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  comments      Comment[]
+  history       BugHistory[]
+  @@index([projectId, status, severity])
+  @@index([releaseId, status])
+}
+
+enum BugSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum BugPriority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum BugStatus {
+  NEW
+  TRIAGED
+  ASSIGNED
+  IN_PROGRESS
+  FIXED
+  QA_VERIFICATION
+  VERIFIED
+  CLOSED
+  REOPENED
+  REJECTED
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  bugId     String  
+  authorId  String  
+  body      String
+  createdAt DateTime @default(now())
+  bug       Bug      @relation(fields: [bugId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+}
+
+model BugHistory {
+  id        String   @id @default(uuid())
+  bugId     String  
+  actorId   String  
+  action    String
+  fromValue String?
+  toValue   String?
+  createdAt DateTime @default(now())
+  bug       Bug      @relation(fields: [bugId], references: [id], onDelete: Cascade)
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([bugId, createdAt])
+}
+
+model Environment {
+  id            String          @id @default(uuid())
+  projectId     String         
+  name          String
+  health        String          @default("HEALTHY")
+  version       String
+  lastTestedAt  DateTime?
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  bugs          Bug[]
+  executions    TestExecution[]
+  deployments   Deployment[]
+  @@unique([projectId, name])
+}
+
+model Deployment {
+  id            String      @id @default(uuid())
+  environmentId String     
+  version       String
+  status        String
+  deployedAt    DateTime    @default(now())
+  environment   Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+}
+
+model SignOff {
+  id         String   @id @default(uuid())
+  releaseId  String  
+  approverId String  
+  decision   String
+  comments   String?
+  createdAt  DateTime @default(now())
+  release    Release  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  approver   User     @relation(fields: [approverId], references: [id], onDelete: Restrict)
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  actorId    String? 
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String  
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

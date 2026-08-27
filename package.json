@@ -1,0 +1,18 @@
+{
+  "name": "qa-command-center",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @qa/api --filter @qa/web dev",
+    "build": "corepack pnpm -r build",
+    "lint": "corepack pnpm -r lint",
+    "typecheck": "corepack pnpm -r typecheck",
+    "test": "corepack pnpm -r test",
+    "db:generate": "pnpm --filter @qa/database db:generate",
+    "db:migrate": "pnpm --filter @qa/database db:migrate",
+    "db:seed": "pnpm --filter @qa/database db:seed"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

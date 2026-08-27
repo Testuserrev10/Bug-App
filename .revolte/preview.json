@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "start": "corepack pnpm dev",
+  "port": 4173,
+  "install": [{"name":"pnpm dependencies","check":"test -d node_modules","run":"corepack pnpm install","inputs":["package.json","pnpm-lock.yaml","pnpm-workspace.yaml"]}],
+  "services": [{"name":"mysql","check":"command -v mysqladmin","install":"sudo apt-get update && sudo apt-get install -y mysql-server","start":"sudo service mysql start","ready":"mysqladmin ping -h localhost -u root"}]
+}

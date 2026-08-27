@@ -1,0 +1,9 @@
+{
+  "name": "@qa/types",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {"build":"tsc --outDir dist --declaration","lint":"tsc --noEmit","typecheck":"tsc --noEmit","test":"node -e \"console.log('types package has no runtime tests')\""},
+  "devDependencies": {"typescript":"^5.9.2"}
+}
